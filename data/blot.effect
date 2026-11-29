@@ -1,0 +1,166 @@
+﻿
+uniform float4x4 ViewProj;
+uniform texture2d image;
+
+uniform int  blot_mode;
+uniform int  blot_shape;
+uniform bool blot_invert;
+uniform bool blot_hold;
+
+uniform float4 blot_rect;
+uniform float2 blot_texel;
+uniform float  blot_pixel_size;
+uniform float  blot_blur_radius;
+uniform float2 blot_cursor;
+uniform float  blot_cursor_radius;
+uniform bool   blot_cursor_valid;
+uniform float  blot_time;
+
+sampler_state blot_sampler {
+	Filter   = Linear;
+	AddressU = Clamp;
+	AddressV = Clamp;
+};
+
+struct VertInOut {
+	float4 pos : POSITION;
+	float2 uv  : TEXCOORD0;
+};
+
+VertInOut VSBlot(VertInOut vert_in)
+{
+	VertInOut vert_out;
+	vert_out.pos = mul(float4(vert_in.pos.xyz, 1.0), ViewProj);
+	vert_out.uv = vert_in.uv;
+	return vert_out;
+}
+
+float rect_mask(float2 uv)
+{
+	float inside = step(blot_rect.x, uv.x);
+	inside *= step(uv.x, blot_rect.x + blot_rect.z);
+	inside *= step(blot_rect.y, uv.y);
+	inside *= step(uv.y, blot_rect.y + blot_rect.w);
+	return inside;
+}
+
+float circle_mask(float2 uv)
+{
+	float2 center = blot_rect.xy + blot_rect.zw * 0.5;
+	float rx = max(blot_rect.z * 0.5, 0.0001);
+	float ry = max(blot_rect.w * 0.5, 0.0001);
+	float2 d = (uv - center) / float2(rx, ry);
+	return 1.0 - step(1.0, dot(d, d));
+}
+
+float hide_mask(float2 uv)
+{
+	float m;
+
+	if (blot_shape == 1)
+		m = circle_mask(uv);
+	else if (blot_shape == 2)
+		m = 1.0 - rect_mask(uv);
+	else
+		m = rect_mask(uv);
+
+	if (blot_invert)
+		m = 1.0 - m;
+
+	if (blot_hold)
+		m = 1.0;
+
+	return m;
+}
+
+float hash21(float2 p)
+{
+	p = frac(p * float2(123.34, 456.21));
+	float d = dot(p, p + float2(45.32, 45.32));
+	p.x += d;
+	p.y += d;
+	return frac(p.x * p.y);
+}
+
+float4 pixelated(float2 uv)
+{
+	float2 cell = max(blot_pixel_size, 1.0) * blot_texel;
+	float2 snapped = floor(uv / cell) * cell + cell * 0.5;
+	return image.Sample(blot_sampler, snapped);
+}
+
+float blot_weight(int d)
+{
+	int a = abs(d);
+	if (a == 0)
+		return 20.0;
+	if (a == 1)
+		return 15.0;
+	if (a == 2)
+		return 6.0;
+	return 1.0;
+}
+
+float4 blurred(float2 uv)
+{
+	float step_px = max(blot_blur_radius, 1.0) / 3.0;
+	float2 o = step_px * blot_texel;
+
+	float4 sum = 0.0;
+	float total = 0.0;
+
+	for (int j = -3; j <= 3; ++j) {
+		for (int i = -3; i <= 3; ++i) {
+			float w = blot_weight(i) * blot_weight(j);
+			float2 offset = float2(float(i) * o.x, float(j) * o.y);
+			sum += image.Sample(blot_sampler, uv + offset) * w;
+			total += w;
+		}
+	}
+
+	return sum / total;
+}
+
+float4 noise_wall(float2 uv, float alpha)
+{
+	float2 pixel = uv / max(blot_texel, float2(0.00001, 0.00001));
+	float2 seed = floor(pixel) + float2(blot_time * 13.0, blot_time * 7.0);
+	float n = hash21(seed);
+
+	return float4(n, n, n, alpha);
+}
+
+float4 PSBlot(VertInOut vert_in) : TARGET
+{
+	float4 src = image.Sample(blot_sampler, vert_in.uv);
+	float hide = hide_mask(vert_in.uv);
+
+	if (blot_cursor_valid && !blot_hold) {
+		float2 px = vert_in.uv / blot_texel;
+		float dist = length(px - blot_cursor) / max(blot_cursor_radius, 1.0);
+		hide *= smoothstep(0.85, 1.15, dist);
+	}
+
+	float4 covered = src;
+	if (blot_mode == 0) {
+		covered = float4(0.0, 0.0, 0.0, 1.0);
+	} else if (blot_mode == 1) {
+		covered = pixelated(vert_in.uv);
+	} else if (blot_mode == 2) {
+		covered = blurred(vert_in.uv);
+	} else {
+		covered = noise_wall(vert_in.uv, 1.0);
+	}
+	covered.a = 1.0;
+
+	return lerp(src, covered, hide);
+}
+
+technique Draw
+{
+	pass
+	{
+		vertex_shader = VSBlot(vert_in);
+		pixel_shader  = PSBlot(vert_in);
+	}
+}
