@@ -6,9 +6,9 @@
 
 ![Blot](docs/blot-hero.png)
 
-**Blot** is an open-source GPU video filter for OBS Studio. It hides a selected region of a source with solid black, pixelation, blur, or static noise. No extra windows, services, or gimmicks: just one filter in the standard OBS pipeline.
+**Blot** is a source-available GPU video filter for OBS Studio. It hides a selected region of a source with solid black, pixelation, blur, or static noise. No extra windows, services, or gimmicks: just one filter in the standard OBS pipeline.
 
-- Open source under the **MIT** license.
+- Source-available under the [RealBibus Source-Available License 1.0](LICENSE).
 - Uses only the official stable libobs/OBS API.
 - Settings are exposed only through `obs_properties` — the native OBS filter UI, with no Qt and no custom GUI.
 - The frame is processed entirely on the GPU by one `.effect`; only uniform values are updated on the CPU.
@@ -196,7 +196,7 @@ The GitHub release contains only the Windows x64 installer and the plugin archiv
 
 ## License
 
-MIT. Copyright (c) RealBibus. See `LICENSE`.
+Licensed under the [RealBibus Source-Available License 1.0](LICENSE). Non-commercial use requires attribution to RealBibus. Commercial use requires prior written agreement and a revenue share of 2–5%.
 
 ---
 

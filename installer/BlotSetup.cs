@@ -10,7 +10,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Blot Installer")]
-[assembly: AssemblyDescription("Open-source OBS Studio plugin installer")]
+[assembly: AssemblyDescription("Source-available OBS Studio plugin installer")]
 [assembly: AssemblyCompany("RealBibus")]
 [assembly: AssemblyProduct("Blot")]
 [assembly: AssemblyCopyright("Copyright (c) RealBibus")]
@@ -265,7 +265,7 @@ namespace BlotSetup
 
             FillRound(g, 716, 52, 144, 38, 19, Color.FromArgb(24, 36, 49));
             DrawRound(g, 716, 52, 144, 38, 19, Color.FromArgb(54, 211, 153), 2);
-            DrawText(g, "OPEN SOURCE / MIT", 716, 52, 144, 38, "Segoe UI Semibold", 11f, FontStyle.Bold, Color.FromArgb(109, 233, 181), StringAlignment.Center);
+            DrawText(g, "SOURCE AVAILABLE", 716, 52, 144, 38, "Segoe UI Semibold", 11f, FontStyle.Bold, Color.FromArgb(109, 233, 181), StringAlignment.Center);
 
             FillRound(g, 56, 160, 788, 266, 18, Color.FromArgb(230, 20, 26, 35));
             DrawRound(g, 56, 160, 788, 266, 18, Color.FromArgb(42, 54, 69), 2);
@@ -276,7 +276,7 @@ namespace BlotSetup
             DrawText(g, "No telemetry. No cloud. No extra OBS window.", 86, 308, 700, 28, "Segoe UI", 14f, FontStyle.Regular, Color.FromArgb(166, 185, 205), StringAlignment.Near);
             DrawText(g, "Restart OBS Studio after installation.", 86, 354, 700, 28, "Segoe UI Semibold", 14f, FontStyle.Bold, Color.FromArgb(109, 233, 181), StringAlignment.Near);
 
-            DrawText(g, "Blot 1.0.0   •   MIT   •   OBS Studio 28+", 56, 524, 560, 22, "Segoe UI", 11f, FontStyle.Regular, Color.FromArgb(105, 124, 145), StringAlignment.Near);
+            DrawText(g, "Blot 1.0.0   •   REALBIBUS LICENSE   •   OBS Studio 28+", 56, 524, 560, 22, "Segoe UI", 11f, FontStyle.Regular, Color.FromArgb(105, 124, 145), StringAlignment.Near);
         }
 
         private static Bitmap LoadBitmap(string name)
