@@ -1,5 +1,9 @@
 # Blot
 
+[![GitHub](https://img.shields.io/badge/GitHub-RealBibus%2FBlot-181717?logo=github)](https://github.com/RealBibus/Blot)
+[![Maintained](https://img.shields.io/badge/Maintained-bug%20fixes%20%26%20critical%20patches-yellow)](https://github.com/RealBibus/Blot)
+[![OBS Studio 28+](https://img.shields.io/badge/OBS%20Studio-28%2B-1E88E5)](https://obsproject.com/)
+
 ![Blot](docs/blot-hero.png)
 
 **Blot** is an open-source GPU video filter for OBS Studio. It hides a selected region of a source with solid black, pixelation, blur, or static noise. No extra windows, services, or gimmicks: just one filter in the standard OBS pipeline.
@@ -193,3 +197,7 @@ The GitHub release contains only the Windows x64 installer and the plugin archiv
 ## License
 
 MIT. Copyright (c) RealBibus. See `LICENSE`.
+
+---
+
+Maintained - bug fixes and critical patches only.
